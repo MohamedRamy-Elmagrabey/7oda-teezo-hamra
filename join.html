@@ -52,16 +52,21 @@
     </div>
 </div>
   <div class="mobile-menu" id="mobileMenu">
-    <a href="index.html" onclick="closeMobile()"><i class="fas fa-home"></i> الرئيسية</a>
-    <a href="index.html#about" onclick="closeMobile()"><i class="fas fa-info-circle"></i> من نحن</a>
-    <a href="index.html#committees" onclick="closeMobile()"><i class="fas fa-users-cog"></i> اللجان</a>
-    <a href="index.html#governorates" onclick="closeMobile()"><i class="fas fa-building"></i> المحافظات</a>
-    <a href="index.html#news" onclick="closeMobile()"><i class="fas fa-newspaper"></i> الأخبار</a>
-    <a href="index.html#social" onclick="closeMobile()"><i class="fas fa-share-alt"></i> تواصل</a>
-    <div class="mobile-sep"></div>
-    <a href="events.html" onclick="closeMobile()" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff!important;border-radius:8px;text-align:center;font-weight:800"><i class="fas fa-calendar-alt"></i> الأيفنتات والفعاليات</a>
-    <a href="join.html" onclick="closeMobile()" style="background:var(--primary);color:#fff!important;border-radius:8px;text-align:center;font-weight:800">انضم إلينا</a>
-    <a href="#" onclick="toggleTheme();closeMobile();" style="color:var(--text-mid);font-size:.85rem"><i class="fas fa-moon" id="mobileThemeIcon"></i> الوضع المظلم</a>
+    <div class="mm-links">
+      <a href="index.html" onclick="closeMobile()"><i class="fas fa-home"></i> الرئيسية</a>
+      <a href="index.html#about" onclick="closeMobile()"><i class="fas fa-info-circle"></i> من نحن</a>
+      <a href="index.html#committees" onclick="closeMobile()"><i class="fas fa-users-cog"></i> اللجان</a>
+      <a href="index.html#governorates" onclick="closeMobile()"><i class="fas fa-building"></i> المحافظات</a>
+      <a href="index.html#news" onclick="closeMobile()"><i class="fas fa-newspaper"></i> الأخبار</a>
+      <a href="index.html#social" onclick="closeMobile()"><i class="fas fa-share-alt"></i> تواصل</a>
+    </div>
+    <div class="mm-divider"></div>
+    <div class="mm-actions">
+      <a href="events.html" onclick="closeMobile()" class="mm-btn mm-btn-events"><i class="fas fa-calendar-alt"></i><span>الأيفنتات والفعاليات</span></a>
+      <a href="leaders.html" onclick="closeMobile()" class="mm-btn mm-btn-leaders"><i class="fas fa-users"></i><span>القيادات</span></a>
+      <a href="join.html" onclick="closeMobile()" class="mm-btn mm-btn-join"><i class="fas fa-user-plus"></i><span>انضم إلينا</span></a>
+    </div>
+    <a href="#" onclick="toggleTheme();closeMobile();" class="mm-theme"><i class="fas fa-moon" id="mobileThemeIcon"></i> <span>الوضع المظلم</span></a>
   </div>
 </header>
 
