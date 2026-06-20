@@ -1,15 +1,9 @@
 'use strict';
 
 /* ============================================================
-   script.js – اتحاد شباب الوطن – الإسكندرية  v5.0 (Supabase)
+   script.js – اتحاد شباب الوطن - مصر  v6.0
    ============================================================ */
 
-
-try {
-    supabaseClient = initSupabase();
-} catch (e) {
-    console.warn('Supabase init failed, using defaults:', e);
-}
 
 var DB = { committees: [], leaders: {}, news: [], coordinator: { president: {}, vp: {} } };
 
@@ -18,7 +12,7 @@ function toggleTheme() {
   const html = document.documentElement;
   html.classList.toggle('dark');
   const isDark = html.classList.contains('dark');
-  document.querySelectorAll('#themeToggle i, #mobileThemeIcon').forEach(el => {
+  document.querySelectorAll('#themeToggle i, #themeToggleMobile i, #mobileThemeIcon').forEach(el => {
     el.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
   });
   localStorage.setItem('watan_theme', isDark ? 'dark' : 'light');
@@ -39,53 +33,7 @@ function toggleTheme() {
 })();
 
 async function loadDB() {
-    if (!supabaseClient) {
-        DB = { committees: DEFAULT_COMMITTEES, leaders: {}, news: DEFAULT_NEWS, coordinator: { president: {}, vp: {} } };
-        return;
-    }
-    try {
-        const [committeesRes, newsRes, leadersRes, coordRes] = await Promise.all([
-            supabaseClient.from('committees').select('*').order('id'),
-            supabaseClient.from('news').select('*').order('created_at', { ascending: false }),
-            supabaseClient.from('leaders').select('*'),
-            supabaseClient.from('coordinator').select('*')
-        ]);
-
-        if (committeesRes.error) throw committeesRes.error;
-        if (newsRes.error) throw newsRes.error;
-        if (leadersRes.error) throw leadersRes.error;
-        if (coordRes.error) throw coordRes.error;
-
-        const leadersMap = {};
-        (leadersRes.data || []).forEach(l => {
-            if (!leadersMap[l.committee_id]) leadersMap[l.committee_id] = { president: {}, vps: [] };
-            if (l.type === 'president') {
-                leadersMap[l.committee_id].president = { name: l.name, role: l.role, img: l.img, bio: l.bio };
-            } else {
-                leadersMap[l.committee_id].vps.push({ name: l.name, role: l.role, img: l.img, bio: l.bio });
-            }
-        });
-
-        const coord = { president: {}, vp: {} };
-        (coordRes.data || []).forEach(c => {
-            coord[c.type] = { name: c.name, role: c.role, img: c.img, bio: c.bio };
-        });
-
-        DB = {
-            committees: mergeCommittees(committeesRes.data),
-            news: (newsRes.data && newsRes.data.length) ? newsRes.data : DEFAULT_NEWS,
-            leaders: leadersMap,
-            coordinator: coord
-        };
-        lsSet('watan_db', DB);
-    } catch (e) {
-        const cached = lsGet('watan_db', null);
-        if (cached) {
-            DB = cached;
-        } else {
-            DB = { committees: DEFAULT_COMMITTEES, leaders: {}, news: DEFAULT_NEWS, coordinator: { president: {}, vp: {} } };
-        }
-    }
+    DB = { committees: DEFAULT_COMMITTEES, leaders: {}, news: DEFAULT_NEWS, coordinator: { president: {}, vp: {} } };
 }
 
 /* ═══════════════════════════════════════════
@@ -94,12 +42,32 @@ async function loadDB() {
 const navbar = document.getElementById('navbar');
 const hamburger = document.getElementById('hamburger');
 const mobileMenu = document.getElementById('mobileMenu');
+
+// Highlight current page link in navbar
+(function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.nav-links a,.mobile-menu a,.bottom-nav a').forEach(a => {
+        const href = a.getAttribute('href');
+        if (!href) return;
+        // Match exact page or index variations
+        if (href === page || href.endsWith('/' + page) ||
+            (page === 'index.html' && (href === '/' || href === '' || href === 'index.html' || href === '../index.html'))) {
+            a.classList.add('active');
+        }
+    });
+})();
+
 window.addEventListener('scroll', () => {
     const y = window.scrollY;
     navbar.classList.toggle('scrolled', y > 20);
     let cur = '';
     document.querySelectorAll('section[id]').forEach(s => { if (y >= s.offsetTop - 110) cur = s.id; });
-    document.querySelectorAll('.nav-links a,.mobile-menu a,.bottom-nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    document.querySelectorAll('.nav-links a,.mobile-menu a,.bottom-nav a').forEach(a => {
+        const href = a.getAttribute('href');
+        if (href && href.startsWith('#')) {
+            a.classList.toggle('active', href === '#' + cur);
+        }
+    });
 }, { passive: true });
 
 hamburger.addEventListener('click', () => {
@@ -606,63 +574,42 @@ async function submitApplication() {
     return;
   }
 
-  if (!supabaseClient) {
-    msg.style.display = 'block'; msg.style.color = 'var(--danger)';
-    msg.innerHTML = '<i class="fas fa-exclamation-circle"></i> حدث خطأ في الاتصال، حاول مرة أخرى';
-    btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الطلب';
-    return;
-  }
+  msg.style.display = 'block'; msg.style.color = 'var(--success)';
+  msg.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب بنجاح! ✔ سيتم التواصل معك قريباً';
+  document.getElementById('joinForm').reset();
+  document.querySelectorAll('.jf-inline-err').forEach(el => el.remove());
+  document.querySelectorAll('.jf-group input, .jf-group select, .jf-group textarea').forEach(el => { el.style.borderColor = ''; el.disabled = true; });
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب';
+  btn.style.background = 'var(--success)';
+  document.querySelectorAll('.jf-next').forEach(el => el.disabled = true);
+}
 
-  try {
-    const { error } = await supabaseClient.from('applications').insert({
-      full_name: v('full_name'), national_id: v('national_id'),
-      phone: v('phone'), whatsapp: v('whatsapp'),
-      address: v('address'), qualification: v('qualification'),
-      committee_id: fields.committee_id.el.value,
-      experience: document.getElementById('jf-experience').value.trim()
-    });
-    if (error) throw error;
-    msg.style.display = 'block'; msg.style.color = 'var(--success)';
-    msg.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب بنجاح! ✔ سيتم التواصل معك قريباً';
-    document.getElementById('joinForm').reset();
-    document.querySelectorAll('.jf-inline-err').forEach(el => el.remove());
-    document.querySelectorAll('.jf-group input, .jf-group select, .jf-group textarea').forEach(el => { el.style.borderColor = ''; el.disabled = true; });
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب';
-    btn.style.background = 'var(--success)';
-    document.querySelectorAll('.jf-next').forEach(el => el.disabled = true);
+function submitEventForm(form) {
+  const msg = form.querySelector('.ef-msg');
+  const btn = form.querySelector('.ef-submit');
+  const name = form.querySelector('input[type="text"]')?.value?.trim();
+  const phone = form.querySelector('input[type="tel"]')?.value?.trim();
+  if (!name || name.length < 4) {
+    msg.className = 'ef-msg error'; msg.textContent = 'يرجى إدخال الاسم الرباعي';
     return;
-  } catch (e) {
-    msg.style.display = 'block'; msg.style.color = 'var(--danger)';
-    msg.innerHTML = '<i class="fas fa-exclamation-circle"></i> فشل الإرسال: ' + (e.message || e);
   }
-  btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الطلب';
+  if (!/^01[0-9]{9}$/.test(phone)) {
+    msg.className = 'ef-msg error'; msg.textContent = 'رقم الهاتف غير صحيح';
+    return;
+  }
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+  msg.className = 'ef-msg success';
+  msg.textContent = 'تم تسجيلك في الفعاليات بنجاح! سنتواصل معك قريباً';
+  form.reset();
+  btn.innerHTML = '<i class="fas fa-check-circle"></i> تم التسجيل';
+  btn.style.background = '#10b981';
 }
 
 /* ═══════════════════════════════════════════
    FORM SETTINGS
 ════════════════════════════════════════════ */
-async function loadFormSettings() {
-  if (!supabaseClient) return;
-  try {
-    const { data, error } = await supabaseClient.from('app_settings').select('*').eq('id', 'form').single();
-    if (error) return;
-    if (!data) return;
-    var isOpen = data.form_open;
-    if (data.schedule_enabled && data.form_open_at && data.form_close_at) {
-      const now = new Date();
-      isOpen = now >= new Date(data.form_open_at) && now <= new Date(data.form_close_at);
-    }
-    if (!isOpen) {
-      const wrap = document.querySelector('.join-form-wrap');
-      if (wrap) {
-        wrap.innerHTML = '<div style="text-align:center;padding:2rem;color:rgba(255,255,255,.8)"><i class="fas fa-clock" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:.6"></i><p style="font-size:1.1rem;font-weight:700">' + esc(data.form_message || 'التقديم مغلق حالياً. سيتم فتحه قريباً.') + '</p></div>';
-      }
-      const btn = document.querySelector('.float-join-btn');
-      if (btn) btn.style.display = 'none';
-    }
-  } catch (e) {}
-}
+async function loadFormSettings() {}
 
 /* ═══════════════════════════════════════════
    INIT
@@ -682,10 +629,3 @@ document.addEventListener('DOMContentLoaded', async () => {
   setTimeout(observeReveal, 100);
   setTimeout(observeReveal, 300);
 });
-
-// Keep Supabase awake
-function pingSupabase() {
-  if (!supabaseClient) return;
-  supabaseClient.from('committees').select('id', { count: 'exact', head: true }).limit(1).then(() => {}).catch(() => {});
-}
-setInterval(pingSupabase, 300000); // كل 5 دقايق

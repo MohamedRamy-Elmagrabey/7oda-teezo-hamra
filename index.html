@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8"/>
@@ -13,15 +13,15 @@
   <meta name="google-site-verification" content="ujFvjc_Z1hZ_748VW2V-P3HiznC06uWIU9MJVmObwzA" />
   <link rel="canonical" href="https://watan-alex.netlify.app/"/>
   <link rel="sitemap" type="application/xml" href="https://watan-alex.netlify.app/sitemap.xml"/>
-  <link rel="icon" type="image/jpeg" href="logo-union.jpg"/>
-  <link rel="apple-touch-icon" href="logo-union.jpg"/>
+  <link rel="icon" type="image/jpeg" href="logos/National4@72x-8.png"/>
+  <link rel="apple-touch-icon" href="logos/National4@72x-8.png"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "اتحاد شباب الوطن – الإسكندرية",
     "url": "https://watan-alex.netlify.app/",
-    "logo": "https://watan-alex.netlify.app/logo-union.jpg",
+    "logo": "https://watan-alex.netlify.app/logos/National4@72x-8.png",
     "description": "كيان شبابي معتمد يتبع وزارة الشباب والرياضة المصرية"
   }
   </script>
@@ -29,17 +29,17 @@
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="اتحاد شباب الوطن – الإسكندرية | كيان شبابي معتمد"/>
   <meta property="og:description" content="كيان شبابي معتمد يتبع وزارة الشباب والرياضة المصرية. نبني جيلاً واعياً قادراً على قيادة التغيير."/>
-  <meta property="og:image" content="logo-union.jpg"/>
+  <meta property="og:image" content="logos/National4@72x-8.png"/>
   <meta property="og:url" content="https://watanyouth-alex.netlify.app/"/>
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="اتحاد شباب الوطن – الإسكندرية"/>
   <meta name="twitter:description" content="كيان شبابي معتمد يتبع وزارة الشباب والرياضة المصرية."/>
-  <meta name="twitter:image" content="logo-union.jpg"/>
+  <meta name="twitter:image" content="logos/National4@72x-8.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css"/>
   <link rel="stylesheet" href="style.css"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabase-config.js"></script>
@@ -51,38 +51,45 @@
 <!-- ========== NAVBAR ========== -->
 <header id="navbar">
   <div class="nav-container">
-    <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer">
-      <img src="logo-union.jpg" alt="شعار الاتحاد" class="nav-logo-img"/>
+    <a href="index.html" class="nav-logo" style="cursor:pointer;text-decoration:none">
+      <img src="logos/National4@72x-8.png" alt="شعار الاتحاد" class="nav-logo-img"/>
       <div class="logo-text">
-        <span class="logo-title">اتحاد شباب الوطن</span>
-        <span class="logo-sub">الإسكندرية</span>
+        <span class="logo-title">اتحاد شباب الوطن - مصر</span>
+        <span class="logo-sub">الكيان الشبابي المصري</span>
       </div>
-    </div>
+    </a>
     <nav class="nav-links" id="navLinks">
-      <a href="#home">الرئيسية</a>
-      <a href="#about">من نحن</a>
-      <a href="#committees">اللجان</a>
-      <a href="#news">الأخبار</a>
-      <a href="#social">تواصل</a>
-      <span class="nav-sep"></span>
-      <a href="leaders.html" class="nav-leaders"><i class="fas fa-users"></i> القيادات</a>
-      <a href="join.html" class="nav-cta">انضم إلينا</a>
+      <a href="#home"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+      <a href="#about"><i class="fas fa-info-circle"></i><span>من نحن</span></a>
+      <a href="#committees"><i class="fas fa-users-cog"></i><span>اللجان</span></a>
+      <a href="#governorates"><i class="fas fa-building"></i><span>المحافظات</span></a>
+      <a href="#news"><i class="fas fa-newspaper"></i><span>الأخبار</span></a>
+      <a href="#social"><i class="fas fa-share-alt"></i><span>تواصل</span></a>
+      <div class="nav-btn-group">
+        <a href="events.html" class="nav-btn nav-btn-events"><i class="fas fa-calendar-alt"></i><span>الأيفنتات</span></a>
+        <a href="leaders.html" class="nav-btn nav-btn-leaders"><i class="fas fa-users"></i><span>القيادات</span></a>
+        <a href="join.html" class="nav-btn nav-btn-join"><i class="fas fa-user-plus"></i><span>انضم</span></a>
+      </div>
+      <a href="#" id="themeToggle" class="nav-theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i><span>الوضع المظلم</span></a>
     </nav>
-    <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع المظلم" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
-    <button class="hamburger" id="hamburger" aria-label="فتح القائمة">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
+    <div class="nav-end-group">
+      <button class="theme-toggle-mobile" id="themeToggleMobile" onclick="toggleTheme()" aria-label="الوضع المظلم"><i class="fas fa-moon"></i></button>
+      <button class="hamburger" id="hamburger" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+</div>
   <div class="mobile-menu" id="mobileMenu">
-    <a href="#home" onclick="closeMobile()">الرئيسية</a>
-    <a href="#about" onclick="closeMobile()">من نحن</a>
-    <a href="#committees" onclick="closeMobile()">اللجان</a>
-    <a href="#news" onclick="closeMobile()">الأخبار</a>
-    <a href="#social" onclick="closeMobile()">تواصل</a>
+    <a href="#home" onclick="closeMobile()"><i class="fas fa-home"></i> الرئيسية</a>
+    <a href="#about" onclick="closeMobile()"><i class="fas fa-info-circle"></i> من نحن</a>
+    <a href="#committees" onclick="closeMobile()"><i class="fas fa-users-cog"></i> اللجان</a>
+    <a href="#governorates" onclick="closeMobile()"><i class="fas fa-building"></i> المحافظات</a>
+    <a href="#news" onclick="closeMobile()"><i class="fas fa-newspaper"></i> الأخبار</a>
+    <a href="#social" onclick="closeMobile()"><i class="fas fa-share-alt"></i> تواصل</a>
     <div class="mobile-sep"></div>
-    <a href="leaders.html" onclick="closeMobile()" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff!important;border-radius:8px;text-align:center;font-weight:800"><i class="fas fa-users"></i> القيادات</a>
+    <a href="events.html" onclick="closeMobile()" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff!important;border-radius:8px;text-align:center;font-weight:800"><i class="fas fa-calendar-alt"></i> الأيفنتات والفعاليات</a>
     <a href="join.html" onclick="closeMobile()" style="background:var(--primary);color:#fff!important;border-radius:8px;text-align:center;font-weight:800">انضم إلينا</a>
-    <a href="#" onclick="toggleTheme();closeMobile();" style="color:var(--text-mid);font-size:.9rem"><i class="fas fa-moon" id="mobileThemeIcon"></i> الوضع المظلم</a>
+    <a href="#" onclick="toggleTheme();closeMobile();" style="color:var(--text-mid);font-size:.85rem"><i class="fas fa-moon" id="mobileThemeIcon"></i> الوضع المظلم</a>
   </div>
 </header>
 
@@ -100,14 +107,14 @@
     <div class="hero-logos fade-in-up delay-1">
       <img src="logo-ministry.jpg" alt="وزارة الشباب" class="hero-logo"/>
       <div class="hero-logo-divider"></div>
-      <img src="logo-union.jpg" alt="اتحاد شباب الوطن" class="hero-logo"/>
+      <img src="logos/National4@72x-8.png" alt="اتحاد شباب الوطن" class="hero-logo"/>
     </div>
-    <div class="hero-badge fade-in-up delay-2">اتحاد شباب وطن مصر – فرع الإسكندرية</div>
+    <div class="hero-badge fade-in-up delay-2">اتحاد شباب وطن مصر – كيان شبابي معتمد</div>
     <h1 class="hero-title fade-in-up delay-3">
       اتحاد شباب الوطن
-      <span class="title-highlight">الإسكندرية</span>
+      <span class="title-highlight">مصر</span>
     </h1>
-    <p class="hero-subtitle fade-in-up delay-4">نبني جيلاً واعياً قادراً على قيادة التغيير وصناعة المستقبل،<br/>بروح المواطنة وعزيمة الشباب.</p>
+    <p class="hero-subtitle fade-in-up delay-4">نبني جيلاً واعياً قادراً على قيادة التغيير وصناعة المستقبل،<br/>بروح المواطنة وعزيمة الشباب في جميع أنحاء مصر.</p>
     <div class="hero-actions fade-in-up delay-5">
       <a href="join.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> انضم إلينا الآن</a>
       <a href="#about" class="btn btn-outline"><i class="fas fa-info-circle"></i> تعرّف علينا</a>
@@ -133,8 +140,8 @@
     </div>
     <div class="about-grid">
       <div class="about-text reveal">
-        <h3>من هو كيان اتحاد شباب الوطن - الإسكندرية؟</h3>
-        <p>هو كيان شبابي معتمد يتبع وزارة الشباب والرياضة المصرية ويتبع كيان اتحاد شباب وطن مصر، ويعمل تحت رعاية معالي الكابتن جوهر نبيل. يهدف الاتحاد إلى تنمية قدرات الشباب وتأهيل كوادر قيادية قادرة على مواكبة سوق العمل، مع تعزيز روح المواطنة والانتماء لديهم. كما يسعى الاتحاد لتمكين الشباب من اكتشاف مشكلاتهم والقدرة على حلها، ودعم المبتكرين والمتميزين علمياً ورياضياً بما يتماشى مع رؤية مصر 2030.</p>
+        <h3>من هو كيان اتحاد شباب الوطن - مصر؟</h3>
+        <p>هو كيان شبابي معتمد يتبع وزارة الشباب والرياضة المصرية، ويعمل تحت رعاية معالي الكابتن جوهر نبيل وزير الشباب والرياضة. يهدف الاتحاد إلى تنمية قدرات الشباب وتأهيل كوادر قيادية قادرة على مواكبة سوق العمل، مع تعزيز روح المواطنة والانتماء لديهم. كما يسعى الاتحاد لتمكين الشباب من اكتشاف مشكلاتهم والقدرة على حلها، ودعم المبتكرين والمتميزين علمياً ورياضياً بما يتماشى مع رؤية مصر 2030. ينتشر الاتحاد في 5 محافظات مصرية بالإسكندرية والقاهرة والقليوبية والمنوفية وجنوب سيناء.</p>
         <div class="about-achievements">
           <div class="achieve-item"><i class="fas fa-users"></i><div><strong>+20,000 عضو</strong><span>على مستوى الجمهورية</span></div></div>
           <div class="achieve-item"><i class="fas fa-handshake"></i><div><strong>+50 اتفاقية</strong><span>مع مؤسسات وشركات ومستشفيات</span></div></div>
@@ -143,7 +150,7 @@
       </div>
       <div class="about-visual reveal delay-2">
         <div class="about-card-main">
-          <img src="logo-union.jpg" alt="شعار الاتحاد" class="about-main-logo"/>
+          <img src="logos/National4@72x-8.png" alt="شعار الاتحاد" class="about-main-logo"/>
           <h4>رعاية وزارة الشباب والرياضة</h4>
           <p>تحت إشراف معالي الكابتن جوهر نبيل</p>
           <div class="about-badge-row">
@@ -163,6 +170,34 @@
   </div>
 </section>
 
+<!-- ========== VISION ========== -->
+<section id="vision" class="section vision-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">رؤيتنا</span>
+      <h2 class="section-title">رؤيتنا – هدفنا – قيمنا</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="vision-grid">
+      <div class="vision-card reveal">
+        <div class="vision-icon-wrap"><i class="fas fa-eye"></i></div>
+        <h3>رؤيتنا</h3>
+        <p>الريادة في تمكين الشباب المصري وتعزيز دوره القيادي في المجتمع من خلال برامج مبتكرة ومتكاملة تواكب رؤية مصر 2030.</p>
+      </div>
+      <div class="vision-card vision-card-accent reveal delay-1">
+        <div class="vision-icon-wrap"><i class="fas fa-bullseye"></i></div>
+        <h3>هدفنا</h3>
+        <p>بناء جيل واعٍ قادر على تحمل المسؤولية، مزود بالمهارات اللازمة لسوق العمل، مؤمن بقيم المواطنة والانتماء.</p>
+      </div>
+      <div class="vision-card reveal delay-2">
+        <div class="vision-icon-wrap"><i class="fas fa-star"></i></div>
+        <h3>قيمنا</h3>
+        <p>الشفافية، العمل الجماعي، الإبداع، تكافؤ الفرص، المسؤولية المجتمعية، الاحترام المتبادل.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ========== COMMITTEES ========== -->
 <section id="committees" class="section committees-section">
   <div class="container">
@@ -176,6 +211,50 @@
     <div class="committees-notice reveal">
       <i class="fas fa-bell"></i>
       <span>التقديم مفتوح الآن لفترة محدودة!</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== GOVERNORATES ========== -->
+<section id="governorates" class="section governorates-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">فروعنا</span>
+      <h2 class="section-title">المحافظات</h2>
+      <div class="section-line"></div>
+      <p class="section-desc">ينتشر اتحاد شباب الوطن - مصر في 5 محافظات، لكل محافظة صفحتها الخاصة بالفعاليات والأنشطة</p>
+    </div>
+    <div class="gov-grid">
+      <a href="gov/alex.html" class="gov-card reveal">
+        <div class="gov-icon"><i class="fas fa-city"></i></div>
+        <h4>الإسكندرية</h4>
+        <p>عروس البحر الأبيض المتوسط</p>
+        <span class="gov-arrow"><i class="fas fa-arrow-left"></i></span>
+      </a>
+      <a href="gov/cairo.html" class="gov-card reveal delay-1">
+        <div class="gov-icon"><i class="fas fa-city"></i></div>
+        <h4>القاهرة</h4>
+        <p>قاهرة المعز لدين الله</p>
+        <span class="gov-arrow"><i class="fas fa-arrow-left"></i></span>
+      </a>
+      <a href="gov/qalyubia.html" class="gov-card reveal delay-2">
+        <div class="gov-icon"><i class="fas fa-city"></i></div>
+        <h4>القليوبية</h4>
+        <p>بنها – شبرا الخيمة</p>
+        <span class="gov-arrow"><i class="fas fa-arrow-left"></i></span>
+      </a>
+      <a href="gov/menofia.html" class="gov-card reveal delay-3">
+        <div class="gov-icon"><i class="fas fa-city"></i></div>
+        <h4>المنوفية</h4>
+        <p>شبين الكوم – سرس الليان</p>
+        <span class="gov-arrow"><i class="fas fa-arrow-left"></i></span>
+      </a>
+      <a href="gov/south-sinai.html" class="gov-card reveal delay-4">
+        <div class="gov-icon"><i class="fas fa-city"></i></div>
+        <h4>جنوب سيناء</h4>
+        <p>شرم الشيخ – دهب – طابا</p>
+        <span class="gov-arrow"><i class="fas fa-arrow-left"></i></span>
+      </a>
     </div>
   </div>
 </section>
@@ -236,7 +315,7 @@
   <div class="container join-container">
     <div class="join-content reveal">
       <h2>كن جزءاً من التغيير</h2>
-      <p>انضم إلى اتحاد شباب الوطن – الإسكندرية، وكن أحد صُنّاع المستقبل.</p>
+      <p>انضم إلى اتحاد شباب الوطن - مصر، وكن أحد صُنّاع المستقبل.</p>
     </div>
     <div class="join-form-wrap reveal">
       <div class="jf-steps">
@@ -310,8 +389,8 @@
   <div class="container footer-grid">
     <div class="footer-brand">
       <div class="footer-logo">
-        <img src="logo-union.jpg" alt="شعار"/>
-        <span>اتحاد شباب الوطن – الإسكندرية</span>
+        <img src="logos/National4@72x-8.png" alt="شعار"/>
+        <span>اتحاد شباب الوطن - مصر</span>
       </div>
       <p>كيان شبابي معتمد يتبع وزارة الشباب والرياضة المصرية.</p>
       <div class="footer-socials">
@@ -328,6 +407,8 @@
         <li><a href="#home"><i class="fas fa-chevron-left"></i> الرئيسية</a></li>
         <li><a href="#about"><i class="fas fa-chevron-left"></i> من نحن</a></li>
         <li><a href="#committees"><i class="fas fa-chevron-left"></i> اللجان</a></li>
+        <li><a href="#governorates"><i class="fas fa-chevron-left"></i> المحافظات</a></li>
+        <li><a href="events.html"><i class="fas fa-chevron-left"></i> الأيفنتات</a></li>
         <li><a href="#news"><i class="fas fa-chevron-left"></i> الأخبار</a></li>
         <li><a href="leaders.html"><i class="fas fa-chevron-left"></i> القيادات</a></li>
         <li><a href="join.html"><i class="fas fa-chevron-left"></i> انضم إلينا</a></li>
@@ -336,7 +417,7 @@
     <div class="footer-contact">
       <h4>تواصل معنا</h4>
       <ul>
-        <li><i class="fas fa-map-marker-alt"></i> الإسكندرية، مصر</li>
+        <li><i class="fas fa-map-marker-alt"></i> مصر (5 محافظات)</li>
         <li><i class="fas fa-globe"></i> اتحاد شباب وطن مصر</li>
       </ul>
       <a href="join.html" class="btn btn-primary footer-join-btn">
@@ -346,7 +427,7 @@
   </div>
   <div class="footer-bottom">
     <div class="container footer-bottom-inner">
-      <p>© ٢٠٢٦ اتحاد شباب الوطن – الإسكندرية. جميع الحقوق محفوظة.</p>
+      <p>© ٢٠٢٦ اتحاد شباب الوطن - مصر. جميع الحقوق محفوظة.</p>
       <p>تحت رعاية وزارة الشباب والرياضة المصرية</p>
       <p class="designer-credit"><i class="fas fa-code"></i> تصميم وبرمجة: <strong>م. محمد رامي</strong> – رئيس لجنة الإعلام</p>
     </div>
@@ -366,12 +447,15 @@
 
 
 <div id="bottomNav" class="bottom-nav">
-  <a href="#home" data-section="home"><i class="fas fa-home"></i><span>الرئيسية</span></a>
-  <a href="#committees" data-section="committees"><i class="fas fa-sitemap"></i><span>اللجان</span></a>
-  <a href="#news" data-section="news"><i class="fas fa-newspaper"></i><span>الأخبار</span></a>
-  <a href="#social" data-section="social"><i class="fas fa-share-nodes"></i><span>تواصل</span></a>
-  <a href="leaders.html"><i class="fas fa-users"></i><span>القيادات</span></a>
-  <a href="join.html"><i class="fas fa-user-plus"></i><span>انضم</span></a>
+  <a href="#home" data-section="home" class="bn-link"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+  <a href="#about" data-section="about" class="bn-link"><i class="fas fa-info-circle"></i><span>من نحن</span></a>
+  <a href="#committees" data-section="committees" class="bn-link"><i class="fas fa-sitemap"></i><span>اللجان</span></a>
+  <a href="#governorates" data-section="governorates" class="bn-link"><i class="fas fa-building"></i><span>المحافظات</span></a>
+  <a href="#news" data-section="news" class="bn-link"><i class="fas fa-newspaper"></i><span>الأخبار</span></a>
+  <a href="#social" data-section="social" class="bn-link"><i class="fas fa-share-nodes"></i><span>تواصل</span></a>
+  <a href="events.html" class="bn-btn bn-btn-events"><i class="fas fa-calendar-alt"></i><span>الأيفنتات</span></a>
+  <a href="leaders.html" class="bn-btn bn-btn-leaders"><i class="fas fa-users"></i><span>القيادات</span></a>
+  <a href="join.html" class="bn-btn bn-btn-join"><i class="fas fa-user-plus"></i><span>انضم</span></a>
 </div>
 <script src="script.js"></script>
 </body>

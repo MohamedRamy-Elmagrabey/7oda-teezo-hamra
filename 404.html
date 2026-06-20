@@ -1,22 +1,25 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>الصفحة غير موجودة – اتحاد شباب الوطن</title>
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme:dark)"/>
+  <title>الصفحة غير موجودة &ndash; اتحاد شباب الوطن</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css"/>
   <style>
+    :root{--primary:#0f172a;--accent:#c09300;--secondary:#23a9e1;--bg-body:#fff;--bg-card:#fff;--text-dark:#0f172a;--text-mid:#475569;--transition:all .3s cubic-bezier(.4,0,.2,1);--font:'Alexandria',Arial,sans-serif;--radius-full:9999px}
+    html.dark{--primary:#23a9e1;--bg-body:#0b1120;--bg-card:#1a2332;--text-dark:#f1f5f9;--text-mid:#cbd5e1}
     *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'Cairo',sans-serif;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:2rem}
+    body{font-family:var(--font);background:var(--bg-body);color:var(--text-dark);display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:2rem;direction:rtl}
     .c{max-width:500px}
-    .n{font-size:8rem;font-weight:900;background:linear-gradient(135deg,#3b82f6,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
-    h1{font-size:1.5rem;margin:1rem 0 .5rem}
-    p{color:#94a3b8;margin-bottom:2rem;font-size:1rem}
-    a{display:inline-flex;align-items:center;gap:.5rem;background:#3b82f6;color:#fff;padding:.75rem 1.75rem;border-radius:999px;text-decoration:none;font-weight:700;font-size:.95rem;transition:all .3s}
-    a:hover{background:#2563eb;transform:translateY(-2px)}
+    .n{font-size:8rem;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+    h1{font-size:1.5rem;margin:1rem 0 .5rem;font-weight:700}
+    p{color:var(--text-mid);margin-bottom:2rem;font-size:1rem}
+    a{display:inline-flex;align-items:center;gap:.5rem;background:var(--primary);color:#fff;padding:.75rem 1.75rem;border-radius:var(--radius-full);text-decoration:none;font-weight:700;font-size:.95rem;transition:var(--transition);font-family:var(--font)}
+    a:hover{background:color-mix(in srgb,var(--primary) 80%,#fff);transform:translateY(-2px)}
   </style>
 </head>
 <body>
@@ -24,7 +27,10 @@
     <div class="n">404</div>
     <h1>الصفحة غير موجودة</h1>
     <p>عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.</p>
-    <a href="/"><i class="fas fa-arrow-right"></i> العودة إلى الرئيسية</a>
+    <a href="index.html"><i class="fas fa-arrow-right"></i> العودة إلى الرئيسية</a>
   </div>
+  <script>
+    if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark')
+  </script>
 </body>
 </html>
