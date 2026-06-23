@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كارنيه العضوية – اتحاد شباب الوطن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:linear-gradient(145deg,#eef2fb,#dbeafe);min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:2rem 1rem;direction:rtl}
+.card-wrap{position:relative;margin-bottom:2rem}
+.card{width:600px;height:380px;background:linear-gradient(145deg,#0f172a,#1a2332);border-radius:20px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.35);direction:ltr}
+.card::before{content:'';position:absolute;top:-50%;right:-30%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(192,147,0,.08),transparent 70%);pointer-events:none}
+.card::after{content:'';position:absolute;bottom:-40%;left:-20%;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(35,169,225,.06),transparent 70%);pointer-events:none}
+.card-inner{position:relative;z-index:1;display:flex;height:100%;padding:30px}
+.card-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding-left:20px}
+.card-right{width:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-left:1px solid rgba(255,255,255,.08);padding-right:20px;order:-1}
+.photo-wrap{width:130px;height:130px;border-radius:50%;overflow:hidden;border:3px solid rgba(192,147,0,.4);background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center}
+.photo-wrap img{width:100%;height:100%;object-fit:cover}
+.photo-wrap i{font-size:3rem;color:rgba(255,255,255,.15)}
+.qr-wrap{width:80px;height:80px;background:#fff;border-radius:8px;padding:4px;display:flex;align-items:center;justify-content:center}
+.qr-wrap img{width:100%;height:100%}
+.member-id{color:rgba(192,147,0,.8);font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.member-name{color:#fff;font-size:1.4rem;font-weight:900;margin-bottom:4px;line-height:1.2}
+.member-gov{color:rgba(255,255,255,.5);font-size:.75rem;font-weight:600;margin-bottom:16px}
+.card-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(192,147,0,.15);border:1px solid rgba(192,147,0,.2);border-radius:6px;padding:4px 12px;font-size:.55rem;font-weight:700;color:var(--accent,#c09300);width:fit-content}
+.card-footer{margin-top:auto;display:flex;align-items:center;gap:10px}
+.card-footer .logo-sm{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.05);padding:3px;display:flex;align-items:center;justify-content:center}
+.card-footer .logo-sm img{width:100%;height:100%;object-fit:contain}
+.card-footer span{font-size:.55rem;color:rgba(255,255,255,.3);font-weight:600}
+.actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:999px;font-size:.92rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif;text-decoration:none;border:none}
+.btn-primary{background:#1a56db;color:#fff;box-shadow:0 4px 14px rgba(26,86,219,.3)}
+.btn-primary:hover{background:#1240a8;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:#1a56db;border:1.5px solid #1a56db}
+.btn-outline:hover{background:#1a56db;color:#fff}
+.btn-success{background:#10b981;color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.3)}
+.btn-success:hover{background:#059669;transform:translateY(-2px)}
+.loading{text-align:center;padding:3rem;color:#475569}
+.loading i{font-size:2rem;display:block;margin-bottom:1rem;color:#1a56db}
+.not-found{text-align:center;padding:3rem}
+.not-found i{font-size:3rem;color:#94a3b8;display:block;margin-bottom:1rem}
+.not-found h2{color:#475569;margin-bottom:.5rem}
+@media(max-width:650px){
+  .card{width:94vw;height:auto;min-height:320px}
+  .card-inner{flex-direction:column-reverse;padding:20px;align-items:center}
+  .card-right{width:100%;border-left:none;padding-right:0;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);flex-direction:row;gap:16px}
+  .photo-wrap{width:90px;height:90px;flex-shrink:0}
+  .qr-wrap{width:70px;height:70px;flex-shrink:0}
+  .card-left{text-align:center;align-items:center;padding-left:0;padding-top:12px}
+  .card-footer{justify-content:center}
+  .member-name{font-size:1.1rem}
+}
+@media print{body{background:#fff;padding:0}.actions{display:none!important}.card{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading"><i class="fas fa-spinner fa-pulse"></i>جاري تحميل البيانات...</div>
+<div id="notFound" class="not-found" style="display:none">
+  <i class="fas fa-id-card"></i>
+  <h2>لم يتم العثور على العضو</h2>
+  <p style="color:#94a3b8">تأكد من رابط الكارنيه أو تواصل مع الإدارة</p>
+  <a href="index.html" class="btn btn-outline" style="margin-top:1rem"><i class="fas fa-home"></i> الرجوع للرئيسية</a>
+</div>
+
+<div id="cardContainer" style="display:none">
+  <div class="card-wrap" id="cardWrap">
+    <div class="card" id="memberCard">
+      <div class="card-inner">
+        <div class="card-left">
+          <div class="member-id" id="cardMemberId">AL-0001</div>
+          <div class="member-name" id="cardMemberName">أحمد محمد عبدالله</div>
+          <div class="member-gov" id="cardMemberGov">محافظة الإسكندرية</div>
+          <div class="card-badge"><i class="fas fa-check-circle"></i> عضو اتحاد شباب الوطن</div>
+          <div class="card-footer">
+            <div class="logo-sm"><img src="logos/National4@72x-8.png" alt=""></div>
+            <span>اتحاد شباب الوطن - مصر</span>
+          </div>
+        </div>
+        <div class="card-right">
+          <div class="photo-wrap" id="cardPhotoWrap">
+            <i class="fas fa-user" id="cardPhotoPlaceholder"></i>
+            <img id="cardPhoto" src="" alt="" style="display:none">
+          </div>
+          <div class="qr-wrap" id="qrWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="downloadCard()"><i class="fas fa-download"></i> تحميل الكارنيه</button>
+    <button class="btn btn-success" onclick="printCard()"><i class="fas fa-print"></i> طباعة</button>
+    <a href="index.html" class="btn btn-outline"><i class="fas fa-home"></i> الرئيسية</a>
+  </div>
+</div>
+
+<script>
+var currentMember = null;
+
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  const memberId = params.get('id');
+  if (!memberId) { document.getElementById('loading').style.display='none'; document.getElementById('notFound').style.display='block'; return; }
+  try {
+    const { data, error } = await supabaseClient.from('members').select('*').eq('member_id', memberId).single();
+    if (error || !data || data.status !== 'approved') throw new Error('not found');
+    currentMember = data;
+    renderCard(data);
+    document.getElementById('loading').style.display='none';
+    document.getElementById('cardContainer').style.display='block';
+    // Delete photo from storage after 30 seconds (enough to view/download)
+    // Actually we'll delete after download/print
+  } catch(e) {
+    document.getElementById('loading').style.display='none';
+    document.getElementById('notFound').style.display='block';
+  }
+}
+
+function renderCard(m) {
+  document.getElementById('cardMemberId').textContent = m.member_id;
+  document.getElementById('cardMemberName').textContent = m.name;
+  document.getElementById('cardMemberGov').textContent = 'محافظة ' + govName(m.gov_code);
+  // Photo
+  if (m.photo_url) {
+    document.getElementById('cardPhotoPlaceholder').style.display = 'none';
+    var p = document.getElementById('cardPhoto');
+    p.src = m.photo_url;
+    p.style.display = 'block';
+    p.onerror = function(){ this.style.display='none'; document.getElementById('cardPhotoPlaceholder').style.display='block'; };
+  }
+  // QR Code
+  document.getElementById('qrWrap').innerHTML = '';
+  new QRCode(document.getElementById('qrWrap'), {
+    text: window.location.href,
+    width: 72,
+    height: 72,
+    colorDark: '#0f172a',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+async function downloadCard() {
+  var card = document.getElementById('memberCard');
+  try {
+    var canvas = await html2canvas(card, { scale: 2, backgroundColor: null, useCORS: true, logging: false });
+    var link = document.createElement('a');
+    link.download = 'carnet-' + currentMember.member_id + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    // Delete photo after download
+    deletePhotoAfterUse();
+  } catch(e) {
+    alert('حدث خطأ أثناء تحميل الكارنيه. جرب طباعة بدلاً من ذلك.');
+  }
+}
+
+function printCard() {
+  window.print();
+  // Delete photo after print
+  setTimeout(deletePhotoAfterUse, 2000);
+}
+
+async function deletePhotoAfterUse() {
+  if (!currentMember || !currentMember.photo_url) return;
+  var url = currentMember.photo_url;
+  if (url.indexOf(SUPABASE_URL) > -1) {
+    var parts = url.split('/');
+    var bucket = 'member-photos';
+    var path = parts.slice(parts.indexOf(bucket) + 1).join('/');
+    if (path) await deleteFromSupabase(bucket, path);
+  }
+}
+
+// Load html2canvas for download
+var script = document.createElement('script');
+script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+document.head.appendChild(script);
+
+init();
+</script>
+</body>
+</html>

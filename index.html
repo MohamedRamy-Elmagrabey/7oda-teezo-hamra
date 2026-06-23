@@ -96,6 +96,7 @@
     </div>
     <a href="#" onclick="toggleTheme();closeMobile();" class="mm-theme"><i class="fas fa-moon" id="mobileThemeIcon"></i> <span>الوضع المظلم</span></a>
   </div>
+  <div class="mm-backdrop" onclick="closeMobile()"></div>
 </header>
 
 <!-- ========== HERO ========== -->
@@ -260,6 +261,21 @@
         <p>شرم الشيخ – دهب – طابا</p>
         <span class="gov-arrow"><i class="fas fa-arrow-left"></i></span>
       </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== RANKINGS ========== -->
+<section id="rankings" class="section rankings-section" style="background:var(--bg-body);padding:4rem 0">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">الأكثر تميزاً</span>
+      <h2 class="section-title">تصنيف الأعضاء</h2>
+      <div class="section-line"></div>
+    </div>
+    <div id="rankingsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:2rem"></div>
+    <div style="text-align:center;margin-top:2rem">
+      <a href="card.html" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.4rem;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:.88rem;text-decoration:none"><i class="fas fa-id-card"></i> الاستعلام عن كارنيه العضوية</a>
     </div>
   </div>
 </section>
@@ -452,15 +468,18 @@
 
 
 <div id="bottomNav" class="bottom-nav">
-  <a href="#home" data-section="home" class="bn-link"><i class="fas fa-home"></i><span>الرئيسية</span></a>
-  <a href="#about" data-section="about" class="bn-link"><i class="fas fa-info-circle"></i><span>من نحن</span></a>
-  <a href="#committees" data-section="committees" class="bn-link"><i class="fas fa-sitemap"></i><span>اللجان</span></a>
-  <a href="#governorates" data-section="governorates" class="bn-link"><i class="fas fa-building"></i><span>المحافظات</span></a>
-  <a href="#news" data-section="news" class="bn-link"><i class="fas fa-newspaper"></i><span>الأخبار</span></a>
-  <a href="#social" data-section="social" class="bn-link"><i class="fas fa-share-nodes"></i><span>تواصل</span></a>
-  <a href="events.html" class="bn-btn bn-btn-events"><i class="fas fa-calendar-alt"></i><span>الأيفنتات</span></a>
-  <a href="leaders.html" class="bn-btn bn-btn-leaders"><i class="fas fa-users"></i><span>القيادات</span></a>
-  <a href="join.html" class="bn-btn bn-btn-join"><i class="fas fa-user-plus"></i><span>انضم</span></a>
+    <a href="#home"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+    <a href="#about"><i class="fas fa-info-circle"></i><span>من نحن</span></a>
+    <a href="#committees"><i class="fas fa-sitemap"></i><span>اللجان</span></a>
+    <a href="#governorates"><i class="fas fa-building"></i><span>المحافظات</span></a>
+    <a href="#news"><i class="fas fa-newspaper"></i><span>الأخبار</span></a>
+    <a href="#social"><i class="fas fa-share-nodes"></i><span>تواصل</span></a>
+
+</div>
+<div id="bottomActions" class="bottom-actions">
+    <a href="events.html" class="ba-btn"><i class="fas fa-calendar-alt"></i><span>الأيفنتات</span></a>
+    <a href="leaders.html" class="ba-btn"><i class="fas fa-users"></i><span>القيادات</span></a>
+    <a href="join.html" class="ba-btn"><i class="fas fa-user-plus"></i><span>انضم</span></a>
 </div>
 <script src="script.js"></script>
 </body>

@@ -522,11 +522,11 @@ async function submitApplication() {
     whatsapp: { el: document.getElementById('jf-whatsapp'), label: 'رقم الواتساب' },
     address: { el: document.getElementById('jf-address'), label: 'العنوان' },
     qualification: { el: document.getElementById('jf-qualification'), label: 'المؤهل الدراسي' },
-    committee_id: { el: document.getElementById('jf-committee'), label: 'اللجنة' }
+    committee_id: { el: document.getElementById('jf-committee'), label: 'اللجنة' },
+    experience: { el: document.getElementById('jf-experience'), label: 'الخبرات' }
   };
 
   const errors = [];
-
   const v = name => fields[name].el.value.trim();
 
   if (!v('full_name') || v('full_name').length < 4) {
@@ -574,15 +574,43 @@ async function submitApplication() {
     return;
   }
 
-  msg.style.display = 'block'; msg.style.color = 'var(--success)';
-  msg.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب بنجاح! ✔ سيتم التواصل معك قريباً';
-  document.getElementById('joinForm').reset();
-  document.querySelectorAll('.jf-inline-err').forEach(el => el.remove());
-  document.querySelectorAll('.jf-group input, .jf-group select, .jf-group textarea').forEach(el => { el.style.borderColor = ''; el.disabled = true; });
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب';
-  btn.style.background = 'var(--success)';
-  document.querySelectorAll('.jf-next').forEach(el => el.disabled = true);
+  try {
+    var path = window.location.pathname.replace(/\\/g, '/');
+    var govCode = 'ALEX';
+    if (path.indexOf('/gov/') > -1) {
+      var match = path.match(/gov\/(\w+)\.html/i);
+      if (match) {
+        var codeMap = { alex:'ALEX', alexandria:'ALEX', cairo:'CAI', menofia:'MEN', menoufia:'MEN', qalyubia:'QAL', 'south-sinai':'SSI' };
+        govCode = codeMap[match[1].toLowerCase()] || match[1].toUpperCase().substring(0,3);
+      }
+    }
+    var { error } = await supabaseClient.from('applications').insert({
+      name: v('full_name'),
+      national_id: v('national_id'),
+      phone: v('phone'),
+      whatsapp: v('whatsapp'),
+      address: v('address'),
+      qualification: v('qualification'),
+      committee_id: fields.committee_id.el.value,
+      experience: v('experience'),
+      gov_code: govCode
+    });
+
+    if (error) throw error;
+
+    msg.style.display = 'block'; msg.style.color = 'var(--success)';
+    msg.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب بنجاح! سيتم التواصل معك قريباً';
+    document.getElementById('joinForm').reset();
+    document.querySelectorAll('.jf-inline-err').forEach(el => el.remove());
+    document.querySelectorAll('.jf-group input, .jf-group select, .jf-group textarea').forEach(el => { el.style.borderColor = ''; el.disabled = true; });
+    btn.innerHTML = '<i class="fas fa-check-circle"></i> تم إرسال الطلب';
+    btn.style.background = 'var(--success)';
+    document.querySelectorAll('.jf-next').forEach(el => el.disabled = true);
+  } catch (e) {
+    msg.style.display = 'block'; msg.style.color = 'var(--danger)';
+    msg.innerHTML = '<i class="fas fa-exclamation-circle"></i> حدث خطأ أثناء الإرسال: ' + e.message;
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الطلب';
+  }
 }
 
 function submitEventForm(form) {
@@ -612,6 +640,49 @@ function submitEventForm(form) {
 async function loadFormSettings() {}
 
 /* ═══════════════════════════════════════════
+   RANKINGS (Homepage)
+════════════════════════════════════════════ */
+async function loadHomeRankings() {
+  var grid = document.getElementById('rankingsGrid');
+  if (!grid) return;
+  grid.innerHTML = '<p style="text-align:center;color:var(--text-light);padding:1rem"><i class="fas fa-spinner fa-pulse"></i></p>';
+  try {
+    var govCodes = Object.keys(GOV_CODES);
+    var html = '';
+    for (var g of govCodes) {
+      var { data, error } = await supabaseClient
+        .from('members')
+        .select('member_id, name, total_score')
+        .eq('gov_code', g)
+        .eq('status', 'approved')
+        .order('total_score', { ascending: false })
+        .limit(3);
+      if (error) continue;
+      var gname = GOV_CODES[g];
+      var card = '<div style="background:var(--light-gray);border-radius:16px;padding:1.25rem;border:1px solid var(--border-light)">';
+      card += '<h3 style="font-size:.9rem;font-weight:800;margin-bottom:.75rem;color:var(--text-dark);text-align:center">' + gname + '</h3>';
+      if (!data || !data.length) {
+        card += '<p style="text-align:center;font-size:.8rem;color:var(--text-light)">لا يوجد أعضاء بعد</p>';
+      } else {
+        data.forEach(function(m, i) {
+          var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
+          card += '<div style="display:flex;align-items:center;gap:.6rem;padding:.35rem .5rem;border-radius:8px;margin-bottom:.25rem;background:rgba(255,255,255,.4)">';
+          card += '<span style="font-size:1.1rem">' + medal + '</span>';
+          card += '<span style="flex:1;font-weight:' + (i === 0 ? '800' : '600') + ';font-size:.82rem;color:var(--text-dark)">' + esc(m.name) + '</span>';
+          card += '<span style="font-weight:700;font-size:.78rem;color:var(--accent)">' + (m.total_score || 0) + '</span>';
+          card += '</div>';
+        });
+      }
+      card += '</div>';
+      html += card;
+    }
+    grid.innerHTML = html;
+  } catch(e) {
+    grid.innerHTML = '';
+  }
+}
+
+/* ═══════════════════════════════════════════
    INIT
 ════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', async () => {
@@ -628,4 +699,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   observeReveal();
   setTimeout(observeReveal, 100);
   setTimeout(observeReveal, 300);
+  loadHomeRankings();
 });

@@ -1,132 +1,193 @@
-/* ============================================================
-   Supabase Schema – اتحاد شباب الوطن – الإسكندرية
-   1. اذهب إلى https://supabase.com
-   2. أنشئ مشروع جديد
-   3. افتح SQL Editor
-   4. الصق هذا الكود واشغله
-   ============================================================ */
+-- ============================================================
+-- اتحاد شباب الوطن - مصر  ·  Supabase Schema
+-- Run this in Supabase SQL Editor (https://supabase.com/dashboard)
+-- ============================================================
 
--- 1. جدول اللجان
+CREATE TABLE IF NOT EXISTS governorates (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  rank_1_id TEXT,
+  rank_2_id TEXT,
+  rank_3_id TEXT
+);
+
+INSERT INTO governorates (code, name) VALUES
+  ('AL','الإسكندرية'),
+  ('CA','القاهرة'),
+  ('QB','القليوبية'),
+  ('MN','المنوفية'),
+  ('SS','جنوب سيناء')
+ON CONFLICT (code) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS members (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  member_id TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  national_id TEXT NOT NULL,
+  phone TEXT,
+  whatsapp TEXT,
+  address TEXT,
+  qualification TEXT,
+  gov_code TEXT REFERENCES governorates(code),
+  photo_url TEXT,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  total_score NUMERIC DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS evaluations (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  member_id TEXT REFERENCES members(member_id),
+  score NUMERIC NOT NULL CHECK (score >= 0 AND score <= 100),
+  notes TEXT,
+  evaluator TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS news (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title TEXT NOT NULL,
+  content TEXT,
+  image_url TEXT,
+  date TEXT,
+  pinned BOOLEAN DEFAULT false,
+  tags TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  date TEXT,
+  location TEXT,
+  image_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS applications (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL,
+  national_id TEXT NOT NULL,
+  phone TEXT,
+  whatsapp TEXT,
+  address TEXT,
+  qualification TEXT,
+  committee_id TEXT,
+  gov_code TEXT,
+  photo_url TEXT,
+  experience TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS committees (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  icon TEXT DEFAULT 'fas fa-circle',
-  "shortDesc" TEXT DEFAULT '',
-  "fullDesc" TEXT DEFAULT '',
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  icon TEXT DEFAULT 'fas fa-users',
+  short_desc TEXT,
+  full_desc TEXT,
+  sort_order INT DEFAULT 0
 );
 
--- 2. جدول الأخبار
-CREATE TABLE IF NOT EXISTS news (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  "desc" TEXT DEFAULT '',
-  date TEXT DEFAULT '',
-  img TEXT DEFAULT '',
-  "imgPos" TEXT DEFAULT 'center',
-  "isNew" BOOLEAN DEFAULT FALSE,
-  pinned BOOLEAN DEFAULT FALSE,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- 3. جدول القيادات
 CREATE TABLE IF NOT EXISTS leaders (
-  id BIGSERIAL PRIMARY KEY,
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   committee_id TEXT NOT NULL,
-  type TEXT NOT NULL CHECK (type IN ('president', 'vp')),
+  type TEXT NOT NULL CHECK (type IN ('president','vp')),
   name TEXT DEFAULT '',
   role TEXT DEFAULT '',
-  img TEXT DEFAULT '',
-  bio TEXT DEFAULT '',
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(committee_id, type)
+  phone TEXT DEFAULT '',
+  image TEXT DEFAULT ''
 );
 
--- 4. جدول منسق المحافظة
 CREATE TABLE IF NOT EXISTS coordinator (
-  id BIGSERIAL PRIMARY KEY,
-  type TEXT NOT NULL CHECK (type IN ('president', 'vp')),
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  type TEXT UNIQUE NOT NULL CHECK (type IN ('president','vp')),
   name TEXT DEFAULT '',
   role TEXT DEFAULT '',
-  img TEXT DEFAULT '',
-  bio TEXT DEFAULT '',
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(type)
+  phone TEXT DEFAULT '',
+  image TEXT DEFAULT ''
 );
 
--- 5. Enable Row Level Security (optional but recommended)
-ALTER TABLE committees ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS admin_roles (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  role TEXT NOT NULL DEFAULT 'hr',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS login_log (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email TEXT,
+  role TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Default committees
+INSERT INTO committees (id, name, icon, short_desc, full_desc, sort_order) VALUES
+  ('c1','الشباب والرياضة','fas fa-running','دعم الأنشطة الرياضية','',1),
+  ('c2','الإعلام','fas fa-bullhorn','التغطية الإعلامية والنشر','',2),
+  ('c3','التنمية البشرية','fas fa-chart-line','تطوير المهارات الشخصية','',3),
+  ('c4','العلاقات العامة','fas fa-handshake','التواصل والعلاقات','',4),
+  ('c5','العمل الجماعي والتطوعي','fas fa-hands-helping','تنظيم العمل التطوعي','',5),
+  ('c6','المشروعات','fas fa-project-diagram','دعم المشروعات الصغيرة','',6)
+ON CONFLICT (id) DO NOTHING;
+
+-- Index for fast search by member_id
+CREATE INDEX idx_members_member_id ON members(member_id);
+CREATE INDEX idx_evaluations_member_id ON evaluations(member_id);
+
+-- Enable Row Level Security (read-only anon)
+ALTER TABLE governorates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE evaluations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE news ENABLE ROW LEVEL SECURITY;
+ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE committees ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leaders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE coordinator ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE login_log ENABLE ROW LEVEL SECURITY;
 
--- 6. Public read access (anyone can read)
-DROP POLICY IF EXISTS "Public read access" ON committees; CREATE POLICY "Public read access" ON committees FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public read access" ON news; CREATE POLICY "Public read access" ON news FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public read access" ON leaders; CREATE POLICY "Public read access" ON leaders FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public read access" ON coordinator; CREATE POLICY "Public read access" ON coordinator FOR SELECT USING (true);
+-- Allow anon read on governorates, news, events
+CREATE POLICY "anon read governorates" ON governorates FOR SELECT USING (true);
+CREATE POLICY "anon read news" ON news FOR SELECT USING (true);
+CREATE POLICY "anon read events" ON events FOR SELECT USING (true);
+CREATE POLICY "anon read members" ON members FOR SELECT USING (true);
 
--- 7. Insert/update/delete only for authenticated users (admin)
-DROP POLICY IF EXISTS "Admin write access" ON committees; CREATE POLICY "Admin write access" ON committees FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin update access" ON committees; CREATE POLICY "Admin update access" ON committees FOR UPDATE USING (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin delete access" ON committees; CREATE POLICY "Admin delete access" ON committees FOR DELETE USING (auth.role() = 'authenticated');
+-- Allow anon insert on applications and members
+CREATE POLICY "anon insert applications" ON applications FOR INSERT WITH CHECK (true);
+CREATE POLICY "anon insert members" ON members FOR INSERT WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Admin write access" ON news; CREATE POLICY "Admin write access" ON news FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin update access" ON news; CREATE POLICY "Admin update access" ON news FOR UPDATE USING (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin delete access" ON news; CREATE POLICY "Admin delete access" ON news FOR DELETE USING (auth.role() = 'authenticated');
+-- Allow anon insert evaluations
+CREATE POLICY "anon insert evaluations" ON evaluations FOR INSERT WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Admin write access" ON leaders; CREATE POLICY "Admin write access" ON leaders FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin update access" ON leaders; CREATE POLICY "Admin update access" ON leaders FOR UPDATE USING (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin delete access" ON leaders; CREATE POLICY "Admin delete access" ON leaders FOR DELETE USING (auth.role() = 'authenticated');
+-- Allow anon update members (for score updates)
+CREATE POLICY "anon update members" ON members FOR UPDATE USING (true) WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Admin write access" ON coordinator; CREATE POLICY "Admin write access" ON coordinator FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin update access" ON coordinator; CREATE POLICY "Admin update access" ON coordinator FOR UPDATE USING (auth.role() = 'authenticated');
-DROP POLICY IF EXISTS "Admin delete access" ON coordinator; CREATE POLICY "Admin delete access" ON coordinator FOR DELETE USING (auth.role() = 'authenticated');
+-- Allow anon delete evaluations and events
+CREATE POLICY "anon delete events" ON events FOR DELETE USING (true);
 
--- 6. جدول طلبات الانضمام
-CREATE TABLE IF NOT EXISTS applications (
-  id BIGSERIAL PRIMARY KEY,
-  full_name TEXT NOT NULL,
-  national_id TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  whatsapp TEXT NOT NULL,
-  address TEXT DEFAULT '',
-  qualification TEXT DEFAULT '',
-  committee_id TEXT NOT NULL,
-  experience TEXT DEFAULT '',
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+-- Allow anon read on committees, leaders, coordinator
+CREATE POLICY "anon read committees" ON committees FOR SELECT USING (true);
+CREATE POLICY "anon read leaders" ON leaders FOR SELECT USING (true);
+CREATE POLICY "anon read coordinator" ON coordinator FOR SELECT USING (true);
 
-ALTER TABLE applications ENABLE ROW LEVEL SECURITY;
+-- Allow authenticated admin full access on admin_roles, login_log, committees, leaders, coordinator
+CREATE POLICY "auth all admin_roles" ON admin_roles FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "auth all login_log" ON login_log FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "auth all committees" ON committees FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "auth all leaders" ON leaders FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "auth all coordinator" ON coordinator FOR ALL USING (auth.role() = 'authenticated');
 
-DROP POLICY IF EXISTS "Public insert applications" ON applications;
-CREATE POLICY "Public insert applications" ON applications FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Admin read applications" ON applications;
-CREATE POLICY "Admin read applications" ON applications FOR SELECT USING (auth.role() = 'authenticated');
-
-DROP POLICY IF EXISTS "Admin delete applications" ON applications;
-CREATE POLICY "Admin delete applications" ON applications FOR DELETE USING (auth.role() = 'authenticated');
-
--- 9. جدول إعدادات التقديم
-CREATE TABLE IF NOT EXISTS app_settings (
-  id TEXT PRIMARY KEY DEFAULT 'form',
-  form_open BOOLEAN DEFAULT true,
-  form_message TEXT DEFAULT '',
-  schedule_enabled BOOLEAN DEFAULT false,
-  form_open_at TIMESTAMPTZ,
-  form_close_at TIMESTAMPTZ,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Admin all app_settings" ON app_settings;
-CREATE POLICY "Admin all app_settings" ON app_settings FOR ALL USING (auth.role() = 'authenticated');
-
-DROP POLICY IF EXISTS "Public read app_settings" ON app_settings;
-CREATE POLICY "Public read app_settings" ON app_settings FOR SELECT USING (true);
-
--- Insert default row
-INSERT INTO app_settings (id, form_open, form_message) VALUES ('form', true, '')
-ON CONFLICT (id) DO NOTHING;
+-- ═══════════════════════════════════════════════════════════
+-- بعد تشغيل SQL↑:
+-- 1. Storage ← Create 3 buckets (public):
+--    · member-photos
+--    · event-images
+--    · news-images
+-- 2. لكل bucket ← Policies ← Allow INSERT + SELECT + DELETE للـ anon
+-- 3. Authentication ← Add User (للأدمن dashboard)
+-- 4. أدخل البريد بتاعك في admin_roles:
+--    INSERT INTO admin_roles (email, role) VALUES ('your-email@gmail.com', 'admin');
+-- ═══════════════════════════════════════════════════════════

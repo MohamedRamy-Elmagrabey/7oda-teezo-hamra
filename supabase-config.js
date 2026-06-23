@@ -1,8 +1,19 @@
 'use strict';
 
 /* ============================================================
-   supabase-config.js – البيانات الأساسية للموقع
+   supabase-config.js – اتحاد شباب الوطن - مصر  v7.0
+   Supabase + Cloudinary + Helpers
    ============================================================ */
+
+/* ─── Supabase ─── */
+var SUPABASE_URL = 'https://eihrquhpnrsfjggrkzwm.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_1AiCPf7PHPHLvLDroTGLyg_cWK9Dvv4';
+var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ─── Governorate codes ─── */
+var GOV_CODES = {
+  'AL':'الإسكندرية','CA':'القاهرة','QB':'القليوبية','MN':'المنوفية','SS':'جنوب سيناء'
+};
 
 /* ─── Default committees ─── */
 var DEFAULT_COMMITTEES = [
@@ -20,11 +31,10 @@ var DEFAULT_NEWS = [
   {id:'n3',title:'الاتحاد يستقبل طلبات الانضمام للأعضاء الجدد',desc:'فُتح باب التسجيل رسمياً للراغبين في الانضمام. تواصل معنا الآن وكن جزءاً من منظومة التغيير!',date:'20 مايو 2026',img:'',imgPos:'center',pinned:false}
 ];
 
-var supabaseClient = null;
-
 /* ─── Helpers ─── */
 const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function arabicDate(d = new Date()) {
+function arabicDate(d) {
+  if (!d) d = new Date();
   return `${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 function esc(s) {
@@ -35,13 +45,23 @@ function esc(s) {
 function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-/* ─── Upload image (uses base64 directly) ─── */
-async function uploadImage(fileName, dataUrl) {
-  return dataUrl;
+/* ─── Upload image to Supabase Storage ─── */
+async function uploadToSupabase(bucket, path, file) {
+  const { data, error } = await supabaseClient.storage.from(bucket).upload(path, file, { upsert: true });
+  if (error) throw error;
+  const { data: { publicUrl } } = supabaseClient.storage.from(bucket).getPublicUrl(path);
+  return publicUrl;
 }
 
-/* ─── Resize image ─── */
-function resizeImg(dataUrl, maxW, maxH, quality = 0.82) {
+/* ─── Delete image from Supabase Storage ─── */
+async function deleteFromSupabase(bucket, path) {
+  const { error } = await supabaseClient.storage.from(bucket).remove([path]);
+  if (error) console.warn('delete error:', error);
+}
+
+/* ─── Resize image (client-side) ─── */
+function resizeImg(dataUrl, maxW, maxH, quality) {
+  if (!quality) quality = 0.82;
   return new Promise(res => {
     const img = new Image();
     img.onload = () => {
@@ -54,4 +74,25 @@ function resizeImg(dataUrl, maxW, maxH, quality = 0.82) {
     };
     img.src = dataUrl;
   });
+}
+
+/* ─── Generate member_id from gov code + counter ─── */
+async function generateMemberId(govCode) {
+  // Count existing members in this governorate
+  const { count, error } = await supabaseClient
+    .from('members')
+    .select('*', { count: 'exact', head: true })
+    .eq('gov_code', govCode);
+  const num = (count || 0) + 1;
+  return govCode + '-' + String(num).padStart(4, '0');
+}
+
+/* ─── Generate QR code data (URL to card page) ─── */
+function memberCardUrl(memberId) {
+  return window.location.origin + '/files-v3/card.html?id=' + memberId;
+}
+
+/* ─── Get governorate name from code ─── */
+function govName(code) {
+  return GOV_CODES[code] || code;
 }

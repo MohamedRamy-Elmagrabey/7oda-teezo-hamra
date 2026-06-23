@@ -1064,6 +1064,10 @@
                 <div class="nav-item" onclick="showPage('union')"><i class="fas fa-crown"></i> قيادة الاتحاد</div>
                 <div class="nav-item" onclick="showPage('applications')"><i class="fas fa-clipboard-list"></i> الطلبات</div>
                 <div class="nav-item" onclick="showPage('admins')"><i class="fas fa-shield-alt"></i> إدارة الأدمنز</div>
+                <div class="nav-item" onclick="showPage('members')"><i class="fas fa-id-card"></i> الأعضاء</div>
+                <div class="nav-item" onclick="showPage('evaluations')"><i class="fas fa-star"></i> التقييمات</div>
+                <div class="nav-item" onclick="showPage('events')"><i class="fas fa-calendar-alt"></i> الفعاليات</div>
+                <div class="nav-item" onclick="showPage('rankings')"><i class="fas fa-trophy"></i> التصنيف</div>
                 <div class="nav-item" onclick="showPage('formsettings')"><i class="fas fa-toggle-on"></i> إعدادات التقديم</div>
             </nav>
             <div class="sidebar-footer">
@@ -1393,6 +1397,79 @@
                     </div>
                 </div>
 
+                <!-- MEMBERS PAGE -->
+                <div id="page-members" class="tab-panel">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-id-card"></i> إدارة الأعضاء</div>
+                        <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+                            <input type="text" id="membersSearch" placeholder="بحث برقم العضوية أو الاسم..." style="padding:.5rem .8rem;border-radius:6px;border:1px solid var(--mg);font-size:.85rem;flex:1;min-width:200px;background:var(--og);font-family:inherit" oninput="filterMembers()" />
+                            <select id="membersFilterStatus" onchange="filterMembers()" style="padding:.5rem .8rem;border-radius:6px;border:1px solid var(--mg);font-size:.85rem;background:var(--w);font-family:inherit">
+                                <option value="all">الكل</option>
+                                <option value="approved">مقبول</option>
+                                <option value="pending">معلق</option>
+                                <option value="rejected">مرفوض</option>
+                            </select>
+                            <select id="membersFilterGov" onchange="filterMembers()" style="padding:.5rem .8rem;border-radius:6px;border:1px solid var(--mg);font-size:.85rem;background:var(--w);font-family:inherit">
+                                <option value="all">كل المحافظات</option>
+                            </select>
+                            <button class="btn btn-outline btn-sm" onclick="loadMembers()"><i class="fas fa-sync"></i> تحديث</button>
+                            <button class="btn btn-primary btn-sm" onclick="openAddMemberModal()"><i class="fas fa-plus"></i> إضافة عضو</button>
+                        </div>
+                        <div id="membersTableWrap" style="overflow-x:auto"></div>
+                    </div>
+                </div>
+
+                <!-- EVALUATIONS PAGE -->
+                <div id="page-evaluations" class="tab-panel">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-star"></i> تقييم الأعضاء</div>
+                        <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+                            <input type="text" id="evalSearch" placeholder="ابحث برقم العضوية..." style="padding:.5rem .8rem;border-radius:6px;border:1px solid var(--mg);font-size:.85rem;flex:1;min-width:200px;background:var(--og);font-family:inherit" oninput="searchEvalMember()" />
+                            <button class="btn btn-primary btn-sm" onclick="openEvalModal()" id="evalBtn" disabled><i class="fas fa-plus"></i> تقييم</button>
+                            <span id="evalMemberInfo" style="font-size:.82rem;color:var(--tm)"></span>
+                        </div>
+                        <div id="evalHistory" style="margin-top:1rem"></div>
+                    </div>
+                </div>
+
+                <!-- EVENTS PAGE -->
+                <div id="page-events" class="tab-panel">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-plus-circle"></i> إضافة فعالية جديدة</div>
+                        <div class="form-grid">
+                            <div class="fg fg-full"><label>عنوان الفعالية *</label><input type="text" id="evTitle" placeholder="عنوان الفعالية..." /></div>
+                            <div class="fg fg-full"><label>الوصف</label><textarea id="evDesc" style="height:80px" placeholder="تفاصيل الفعالية..."></textarea></div>
+                            <div class="fg"><label>التاريخ</label><input type="date" id="evDate" /></div>
+                            <div class="fg"><label>المكان</label><input type="text" id="evLocation" placeholder="مكان الفعالية..." /></div>
+                            <div class="fg fg-full"><label>صورة (اختياري)</label>
+                                <div class="upload-zone"><input type="file" id="evImgFile" accept="image/*" onchange="handleEventImg(event)" />
+                                    <i class="fas fa-cloud-upload-alt"></i><p>اختر صورة</p></div>
+                                <div id="evImgPreview" style="display:none;margin-top:.5rem">
+                                    <div class="img-preview-wrap"><img id="evPreviewImg" src="" alt="" />
+                                        <div class="img-remove" onclick="clearEventImg()"><i class="fas fa-times"></i></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top:.5rem" onclick="publishEvent()"><i class="fas fa-paper-plane"></i> نشر الفعالية</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-list"></i> الفعاليات الحالية</div>
+                        <div class="items-list" id="eventsList"></div>
+                    </div>
+                </div>
+
+                <!-- RANKINGS PAGE -->
+                <div id="page-rankings" class="tab-panel">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-trophy"></i> تصنيف المحافظات</div>
+                        <div id="rankingsContent" style="overflow-x:auto"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-crown"></i> أفضل الأعضاء overall</div>
+                        <div id="topMembersOverall" style="overflow-x:auto"></div>
+                    </div>
+                </div>
+
             </div>
             <!-- /content -->
         </main>
@@ -1495,11 +1572,7 @@
            admin.html – لوحة إدارة اتحاد شباب الوطن (Supabase)
            ============================================================ */
 
-        try {
-            supabaseClient = initSupabase();
-        } catch (e) {
-            console.warn('Supabase init failed:', e);
-        }
+        // supabaseClient already initialized in supabase-config.js
 
         /* ─── State ─── */
         let DB = {
@@ -1558,7 +1631,8 @@
                 await loadFromSupabase();
                 renderAll();
             } catch (e) {
-                showLoginErr('🌐 خطأ في الاتصال بالخادم');
+                showLoginErr('🌐 خطأ في الاتصال بالخادم: ' + (e.message || e));
+                console.error('doLogin error:', e);
             }
         }
 
@@ -1576,12 +1650,15 @@
                 }
                 adminEmail = user.email;
                 const {
-                    data
+                    data,
+                    error: adminErr
                 } = await supabaseClient.from('admin_roles').select('role').eq('email', user.email).single();
+                if (adminErr) console.warn('admin_roles query error:', adminErr);
                 adminRole = (data && data.role) || 'hr';
             } catch (_) {
                 adminRole = 'hr';
                 adminEmail = '';
+                console.warn('checkAdminRole error:', _);
             }
         }
 
@@ -1634,6 +1711,16 @@
                 }
             }
         })();
+
+        function mergeCommittees(dbData) {
+          var map = {};
+          (dbData || []).forEach(function(c) {
+            map[c.id] = { id:c.id, name:c.name, icon:c.icon, shortDesc:c.short_desc || '', fullDesc:c.full_desc || '' };
+          });
+          return (DEFAULT_COMMITTEES || []).map(function(def) {
+            return map[def.id] || def;
+          });
+        }
 
         /* ─── Supabase API ─── */
         function setBadge(ok, txt) {
@@ -1726,6 +1813,7 @@
                 updateAppsCount();
                 renderAdvancedStats();
             } catch (e) {
+                console.error('loadFromSupabase error:', e, e.message, e.code, e.details);
                 setBadge(false, 'خطأ في الاتصال');
                 const cached = lsGet('watan_db', null);
                 if (cached) {
@@ -1911,6 +1999,10 @@
         const ADMIN_PAGES = {
             overview: 'admin',
             news: 'news',
+            members: 'admin',
+            evaluations: 'admin',
+            events: 'admin',
+            rankings: 'admin',
             committees: 'admin',
             leaders: 'admin',
             coordinator: 'admin',
@@ -2919,7 +3011,7 @@ async function printApplications(cid) {
         <tbody>${rows}</tbody>
       </table>
       <div class="footer">تم التصدير من لوحة إدارة اتحاد شباب الوطن - الإسكندرية</div>
-      <script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script>
+      <script>window.onload=function(){setTimeout(function(){window.print()},500)}<' + '/script>
     </body></html>`);
     w.document.close();
   } catch (e) { toast('❌ ' + (e.message || e), 'err'); }
@@ -3091,6 +3183,56 @@ function toast(msg, type = 'ok') {
   setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; setTimeout(() => t.remove(), 300); }, 3500);
 }
     </script>
+
+    <!-- ADD MEMBER MODAL -->
+    <div class="modal-bg" id="addMemberModal" style="display:none">
+        <div class="modal" style="width:min(560px,100%)">
+            <div class="modal-title">
+                إضافة عضو جديد
+                <span class="modal-close" onclick="closeModal('addMemberModal')"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="form-grid">
+                <div class="fg fg-full"><label>الاسم الرباعي *</label><input type="text" id="amName" placeholder="الاسم الرباعي..." /></div>
+                <div class="fg"><label>الرقم القومي *</label><input type="text" id="amNational" placeholder="14 رقم..." maxlength="14" /></div>
+                <div class="fg"><label>المحافظة *</label><select id="amGov"><option value="">-- اختر --</option></select></div>
+                <div class="fg"><label>رقم الهاتف</label><input type="tel" id="amPhone" placeholder="01xxxxxxxxx" /></div>
+                <div class="fg"><label>رقم الواتساب</label><input type="tel" id="amWhatsapp" placeholder="01xxxxxxxxx" /></div>
+                <div class="fg"><label>العنوان</label><input type="text" id="amAddress" placeholder="العنوان..." /></div>
+                <div class="fg"><label>المؤهل</label><input type="text" id="amQual" placeholder="المؤهل الدراسي..." /></div>
+                <div class="fg fg-full"><label>صورة العضو</label>
+                    <div class="upload-zone"><input type="file" id="amImgFile" accept="image/*" onchange="handleAddMemberImg(event)" />
+                        <i class="fas fa-camera"></i><p>اختر صورة العضو</p></div>
+                    <div id="amImgPreview" style="display:none;margin-top:.5rem">
+                        <div class="img-preview-wrap"><img id="amPreviewImg" src="" alt="" style="height:160px" />
+                            <div class="img-remove" onclick="clearAddMemberImg()"><i class="fas fa-times"></i></div></div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.75rem;margin-top:1rem">
+                <button class="btn btn-primary" style="flex:1" onclick="saveNewMember()"><i class="fas fa-save"></i> حفظ العضو</button>
+                <button class="btn btn-ghost" style="flex:1" onclick="closeModal('addMemberModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EVALUATE MODAL -->
+    <div class="modal-bg" id="evalModal" style="display:none">
+        <div class="modal" style="width:min(440px,100%)">
+            <div class="modal-title">
+                تقييم العضو <span id="evalModalTitle" style="color:var(--p)"></span>
+                <span class="modal-close" onclick="closeModal('evalModal')"><i class="fas fa-times"></i></span>
+            </div>
+            <input type="hidden" id="evalMemberId" />
+            <div class="fg"><label>الدرجة (1–100)</label><input type="number" id="evalScore" min="0" max="100" placeholder="50" /></div>
+            <div class="fg"><label>ملاحظات</label><textarea id="evalNotes" style="height:60px" placeholder="اختياري..."></textarea></div>
+            <div style="display:flex;gap:.75rem;margin-top:1rem">
+                <button class="btn btn-primary" style="flex:1" onclick="submitEval()"><i class="fas fa-save"></i> حفظ التقييم</button>
+                <button class="btn btn-ghost" style="flex:1" onclick="closeModal('evalModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-members.js"></script>
 </body>
 
 </html>
